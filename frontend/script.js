@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const queryTimeInput = document.getElementById("queryTime");
     const dayInput = document.getElementById("day");
+    const preferenceInput = document.getElementById("preference");
 
     if (!routeForm || !optimizeButton || !resultsContainer) {
         console.error("WAYFINDER: Required elements not found.");
@@ -139,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // STEP 3: GET ML PREDICTIONS
 
-    async function getMLPredictions(routes, queryTime, day) {
+    async function getMLPredictions(routes, queryTime, day, preference = "balanced") {
 
         const [hours, minutes] = queryTime.split(":").map(Number);
 
@@ -153,7 +154,8 @@ document.addEventListener("DOMContentLoaded", () => {
             })),
 
             querytime_min: querytime_min,
-            dayofweek: day
+            dayofweek: day,
+            preference: preference
 
         };
 
@@ -229,9 +231,17 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        // SORT ROUTES BY PREDICTED TIME
+        // SORT ROUTES BY RECOMMENDATION SCORE THEN TRAVEL TIME
 
         predictedRoutes.sort((a, b) => {
+
+            const scoreDiff =
+                Number(b.mlPrediction.recommendation_score ?? 0) -
+                Number(a.mlPrediction.recommendation_score ?? 0);
+
+            if (scoreDiff !== 0) {
+                return scoreDiff;
+            }
 
             return Number(a.mlPrediction.predicted_travel_time) -
                    Number(b.mlPrediction.predicted_travel_time);
@@ -262,6 +272,17 @@ document.addEventListener("DOMContentLoaded", () => {
             const outsideRange =
                 route.mlPrediction.outside_training_distance_range;
 
+            const congestionLevel =
+                route.mlPrediction.congestion_level || "Medium";
+
+            const congestionClass =
+                `congestion-${congestionLevel.toLowerCase()}`;
+
+            const recScore =
+                route.mlPrediction.recommendation_score !== undefined
+                    ? `${route.mlPrediction.recommendation_score}/100`
+                    : "N/A";
+
 
             return `
 
@@ -280,14 +301,23 @@ document.addEventListener("DOMContentLoaded", () => {
                             <h3>ROUTE ${index + 1}</h3>
                         </div>
 
-                        ${recommended ? `
+                        <div class="route-badges">
 
-                            <span class="recommended-badge">
-                                <i class="fa-solid fa-circle-check"></i>
-                                RECOMMENDED
+                            <span class="congestion-badge ${congestionClass}">
+                                <i class="fa-solid fa-traffic-light"></i>
+                                ${escapeHTML(congestionLevel)} Traffic
                             </span>
 
-                        ` : ""}
+                            ${recommended ? `
+
+                                <span class="recommended-badge">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    RECOMMENDED
+                                </span>
+
+                            ` : ""}
+
+                        </div>
 
                     </div>
 
@@ -391,6 +421,28 @@ document.addEventListener("DOMContentLoaded", () => {
                             <div>
                                 <small>ESTIMATED ARRIVAL</small>
                                 <strong>${reachTime}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="route-detail-item">
+
+                            <i class="fa-solid fa-star"></i>
+
+                            <div>
+                                <small>RECOMMENDATION SCORE</small>
+                                <strong>${escapeHTML(recScore)}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="route-detail-item">
+
+                            <i class="fa-solid fa-gauge-high"></i>
+
+                            <div>
+                                <small>CONGESTION RISK</small>
+                                <strong>${escapeHTML(congestionLevel)}</strong>
                             </div>
 
                         </div>
@@ -594,6 +646,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const day = Number(dayInput.value);
 
+        const preference = preferenceInput ? preferenceInput.value : "balanced";
+
 
         if (!sourceName || !destinationName) {
             alert("Please enter both locations.");
@@ -677,7 +731,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const mlData = await getMLPredictions(
                 routes,
                 queryTime,
-                day
+                day,
+                preference
             );
 
 

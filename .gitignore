@@ -4,3 +4,8 @@ dist/
 build/
 *.dta
 ml/best_model.pkl
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/

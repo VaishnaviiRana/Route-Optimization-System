@@ -1,0 +1,4 @@
+Algorithm,Clusters_Found,Noise_Points,Silhouette_Score
+K-Means (k=3),3,0,0.22794216361244418
+"Hierarchical (Ward, k=3)",3,0,0.22480700664590336
+DBSCAN (eps=1.1),4,255,0.3631838494267585

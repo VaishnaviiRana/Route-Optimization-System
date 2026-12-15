@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ML: Train Regression & Validation",
+      "type": "shell",
+      "command": "python train_real_model.py",
+      "options": {
+        "cwd": "${workspaceFolder}/ml"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: Train Congestion Classifiers",
+      "type": "shell",
+      "command": "python train_classifier.py",
+      "options": {
+        "cwd": "${workspaceFolder}/ml"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: Run Clustering, PCA & Q-Learning",
+      "type": "shell",
+      "command": "python unsupervised_and_rl.py",
+      "options": {
+        "cwd": "${workspaceFolder}/ml"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: Run All Project Tests",
+      "type": "shell",
+      "command": "python -m unittest discover -s ml/tests -v; node --test backend/tests/app.test.js",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

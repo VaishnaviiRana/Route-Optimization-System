@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ML API (Flask)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/ml/app.py",
+      "cwd": "${workspaceFolder}/ml",
+      "console": "integratedTerminal",
+      "env": {
+        "FLASK_HOST": "127.0.0.1",
+        "FLASK_PORT": "5000",
+        "FLASK_DEBUG": "true"
+      }
+    },
+    {
+      "name": "Backend API (Express)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/server.js",
+      "cwd": "${workspaceFolder}/backend",
+      "console": "integratedTerminal",
+      "env": {
+        "PORT": "3000",
+        "ML_API_URL": "http://127.0.0.1:5000"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "WAYFINDER Full Stack (ML + Backend)",
+      "configurations": ["ML API (Flask)", "Backend API (Express)"],
+      "stopAll": true
+    }
+  ]
+}
